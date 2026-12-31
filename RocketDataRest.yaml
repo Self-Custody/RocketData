@@ -1,0 +1,147 @@
+openapi: 3.0.1
+info:
+  title: RocketData Rest API
+  version: '0.1'
+servers:
+- url: /
+paths:
+  /trade_aggregations:
+    get:
+      description: This endpoint retrieves aggregated trade data based on filters set in the arguments.
+      parameters:
+        - name: aggregation_type
+          description: The type(s) of the aggregation statistic. (CTL + Click to select multiple aggregates in Swagger)
+          in: query
+          explode: false
+          schema:
+            type: array
+            minItems: 1
+            uniqueItems: true
+            items:
+              type: string
+              enum: [Open, High, Low, Close, Volume, VWAP]
+            example: ["Close", "VWAP"]
+        - name: start_time
+          description: The lower time boundary represented either as an ISO 8601 date format string or numeric seconds since epoch.
+          in: query
+          schema:
+            oneOf:
+              - type: string
+                format: date-time
+                example: "2026-06-22T16:00:00Z"
+              - type: integer
+                example: 1782086400
+        - name: end_time
+          description: The upper time boundary represented either as an ISO 8601 date format string or numeric seconds since epoch.
+          in: query
+          schema:
+            oneOf:
+              - type: string
+                format: date-time
+                example: "2026-06-23T01:00:00Z"
+              - type: integer
+                example: 1782172800
+        - name: period
+          description: The base time period segment duration can be represented in 2 different ways. First as a character abbreviation representing a valid period. The second way is a numeric value representing the period in seconds. The currently supported base periods are 1 minute (60 or "M"), 1 hour (3600 or "H") or 1 day (86400 or "D").
+          in: query
+          schema:
+            oneOf:
+              - type: integer
+                enum:
+                  - 60
+                  - 3600
+                  - 86400
+                example: 3600
+              - type: string
+                enum:
+                  - M
+                  - H
+                  - D
+                example: H
+        - name: resolution
+          description: The base period multiplier. This will allow for aggregating to a large range of different arbitrary time periods. Currently only a multiplier of 1 is supported.
+          in: query
+          schema:
+            type: integer
+            example: 1
+        - name: base_asset_type
+          description: The type for the base asset. Either `native`, `credit_alphanum4`, or `credit_alphanum12`.
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - native
+              - credit_alphanum4
+              - credit_alphanum12
+            example: native
+        - name: base_asset_issuer
+          description: The Stellar address of the base asset’s issuer. Required if the `base_asset_type` is not `native`.
+          in: query
+          schema:
+            type: string
+            minLength: 56
+            maxLength: 56
+        - name: base_asset_code
+          description: The code for the base asset. Required if the `base_asset_type` is not `native`.
+          in: query
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 12
+        - name: counter_asset_type
+          description: The type for the counter asset. Either `native`, `credit_alphanum4`, or `credit_alphanum12`.
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - native
+              - credit_alphanum4
+              - credit_alphanum12
+            example: credit_alphanum4
+        - name: counter_asset_issuer
+          description: The Stellar address of the counter asset’s issuer. Required if the `counter_asset_type` is not `native`.
+          in: query
+          schema:
+            type: string
+            minLength: 56
+            maxLength: 56
+            example: GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN
+        - name: counter_asset_code
+          description: The code for the counter asset. Required if the `counter_asset_type` is not `native`.
+          in: query
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 12
+            example: USDC
+        - name: order
+          description: A designation of the order in which records should appear. Options include `asc` (ascending) or `desc` (descending). If this argument isn’t set, it defaults to `asc`.
+          in: query
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+            example: asc
+        - name: limit
+          description: The maximum number of records returned. The limit can range from 1 to 200. If this argument isn’t designated, it defaults to 10.
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 10
+            example: 10
+      responses:
+        '200':
+          description: Aggregated time series data
+          content:
+            application/json:
+              schema:
+                type: object
+                example: {"records":{"2025-10-21T17:00:00Z":{"Close":"0.3290380","VWAP":"0.3282849"}}}
+        '400':
+          description: Bad Request
