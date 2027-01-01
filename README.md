@@ -66,16 +66,16 @@ RocketData is purpose-built for fast range reads on Stellar time-series data:
 ## Architecture Overview
 
 ```mermaid
-flowchart LR
-    A["Stellar Mainnet"] -->|"Phase 1: Horizon Archive + Galexie / Core SDEX"| B["Ingestion & Normalization Worker"]
-    A -->|"Phase 2: Stellar RPC + Soroban AMM Pools"| B
+flowchart TD
+    A["Stellar Mainnet"] -->|"Phase 1: Horizon + Galexie / Core SDEX"| B["Ingestion & Normalization Worker"]
+    A -->|"Phase 2: Stellar RPC + Soroban AMMs"| B
     B -->|"Append timestamp + observation"| C[("mmap Contiguous Binary Files")]
     C -->|"Zero-copy range reads"| D["RocketData REST API Engine"]
-    D --> E["Gateway: Rate Limiter & Auth Middleware"]
+    D --> E["Gateway: Rate Limiter & Auth"]
+    I["Post-Launch Phase 4: x402 v2 Hook"] -.->|"Sustains public infra post-Tranche 3"| E
     E --> F["Trading Bots"]
     E --> G["AI Agents (OpenAPI / llms.txt)"]
-    E --> H["Data Visualizations & Web Portal"]
-    I["Post-Launch Phase 4: x402 v2 Billing Hook"] -.->|"Sustains public infra post-Tranche 3"| E
+    E --> H["Data Visualizations & Portal"]
 ```
 
 - **Storage Footprint:** ~18 months of Mainnet `XLM / USDC` hourly trade aggregates occupy **~1 MB total** across 6 files per hourly aggregate.
