@@ -78,7 +78,7 @@ flowchart TD
     E --> H["Data Visualizations & Portal"]
 ```
 
-- **Storage Footprint:** ~18 months of Mainnet `XLM / USDC` hourly trade aggregates occupy **~1 MB total** across 6 files per hourly aggregate.
+- **Storage Footprint:** Each hourly (`1H`) aggregate (`Open`, `High`, `Low`, `Close`, `Volume`, `VWAP`) spans 6 files (the `mmap` binary data file plus aggregate code, configuration, and state). Files start compact and expand dynamically before reaching 75% occupancy; after several resizes while backfilling ~1.7 years of Mainnet `XLM / USDC` data, each hourly aggregate currently occupies **~1 MB total** on disk—with its `mmap` binary file currently sized at **~698 KiB** (`44,626` 16-byte slots, ~5 years of total headroom) and **~30%+ (~1.7 years)** populated.
 - **Network Scope:** Indexes **Stellar Mainnet** exclusively across grant milestones (Private Staging → Public Beta → Production) since Testnet resets quarterly without real DEX depth; the Tranche #3 open-source release will support configurable network passphrases for local/CI testing.
 
 ---
